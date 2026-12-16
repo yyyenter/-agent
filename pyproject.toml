@@ -1,0 +1,33 @@
+[project]
+name = "agent-practice"
+version = "0.1.0"
+description = "基于 LangGraph、MCP 和飞书的城市旅游规划 Agent"
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+dependencies = [
+  "httpx>=0.25.0", "httpx2>=2.10,<3",
+  "langchain-core>=0.3.0", "langchain-openai>=1.1.15", "langgraph>=1.1.10",
+  "mcp[cli]==2.3.0", "openai>=2,<3", "pydantic>=2,<3", "lark-oapi>=1.6.8",
+  "requests>=2,<3", "python-dotenv>=1,<2", "jsonschema>=4.18,<5", "referencing>=0.28",
+  "opentelemetry-api>=1", "opentelemetry-sdk>=1",
+]
+
+[project.optional-dependencies]
+mysql = ["sqlalchemy>=2,<3", "pymysql>=1.2.4", "alembic>=1.20.1", "langgraph-checkpoint-mysql[aiomysql]>=3.0.0"]
+
+[project.scripts]
+agent-practice-feishu = "agent_practice.main:main"
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "deepeval>=4.3.7"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_practice"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["src/agent_practice/feishu", "src/agent_practice/evaluation_layer/tests"]

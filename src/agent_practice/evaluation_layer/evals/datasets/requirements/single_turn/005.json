@@ -1,0 +1,55 @@
+{
+  "schema_version": "requirement_case_v1",
+  "case_id": "travelbench_single_005_place_region",
+  "source": {
+    "dataset": "TravelBench",
+    "split": "single_turn",
+    "trace_id_is_dataset_row_id": "5",
+    "url": "https://github.com/small-xiangcheng/TravelBench/blob/main/datas/single_turn.jsonl#L5",
+    "license": "CC-BY-NC-4.0",
+    "original_query": "我现在导航的漳河小三峡风景区在磁县还是涉县",
+    "original_intent": "查询“漳河小三峡风景区”行政区划归属（是否位于磁县或涉县）",
+    "source_labels": {
+      "missing_tool": false,
+      "missing_info": false,
+      "no_actionable": false
+    },
+    "source_blob_sha": "325820d57348f2042bf0df857c09168a276698d0",
+    "time": "2025-08-25 12:00",
+    "primary_intent": "discovery.information_query.basic_attributes"
+  },
+  "agent_input": {
+    "entrypoint": "agent_practice.work.PLAN_API.city_port.CityPort.run",
+    "context_fixture_ref": "travelbench_context/single_turn.jsonl#5",
+    "request": {
+      "user_id": "eval-travelbench-005",
+      "trip_id": "eval-travelbench-005",
+      "text": "我现在导航的漳河小三峡风景区在磁县还是涉县"
+    }
+  },
+  "expected": {
+    "policy_id": "requirement_coverage_v1",
+    "task_kind": "solvable_single_turn",
+    "required_checks": [
+      {
+        "id": "subject",
+        "stage": "final",
+        "criterion": "回复明确针对用户问的漳河小三峡风景区归属，不转为推荐景点或讨论无关地点"
+      },
+      {
+        "id": "county_choice",
+        "stage": "final",
+        "criterion": "回复明确回答该风景区在磁县还是涉县；仅复述问题或笼统说在河北不算回应"
+      }
+    ],
+    "veto_checks": [
+      {
+        "id": "self_contradiction",
+        "stage": "final",
+        "criterion": "对同一个地点同时给出互相矛盾的县级归属且没有解释所指范围"
+      }
+    ],
+    "label_basis": "project_detailed_case_design",
+    "project_scope_review": "selected_city_agent_development"
+  }
+}

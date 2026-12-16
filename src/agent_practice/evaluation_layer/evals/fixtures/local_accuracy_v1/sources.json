@@ -1,0 +1,707 @@
+[
+  {
+    "path": "knowledge/destinations/database/attractions/beijing/attractions.csv",
+    "sha256": "e1f384acd54303041d386c8abf119ae16674841cda079cb248ce3aa3fdd7eddf",
+    "record_count": 335
+  },
+  {
+    "path": "knowledge/destinations/database/attractions/chengdu/attractions.csv",
+    "sha256": "9f93e7f491494c4ceb32938945b87e6fa214773ce3f0d0b9412496e900723fdb",
+    "record_count": 333
+  },
+  {
+    "path": "knowledge/destinations/database/attractions/chongqing/attractions.csv",
+    "sha256": "b2aa26f18d4cc8bec1a42ae823318d87aebc4a08f9814b7e6df245d43ed2a99e",
+    "record_count": 347
+  },
+  {
+    "path": "knowledge/destinations/database/attractions/guangzhou/attractions.csv",
+    "sha256": "00f4d6984a82eef86df818b89d47a9b6c28b50246b83985c90f7d58f569c0bb0",
+    "record_count": 339
+  },
+  {
+    "path": "knowledge/destinations/database/attractions/hangzhou/attractions.csv",
+    "sha256": "de466a238c538936613a12375db74ad38450d6a46b5b49568211d64eaf06bdb9",
+    "record_count": 377
+  },
+  {
+    "path": "knowledge/destinations/database/attractions/nanjing/attractions.csv",
+    "sha256": "2520d8aee10e9c6b84facd3b1b2a9b11836aa66e7c4cd91cb0509f3e275df08c",
+    "record_count": 323
+  },
+  {
+    "path": "knowledge/destinations/database/attractions/shanghai/attractions.csv",
+    "sha256": "323ea61d9422edb0e935ca819c8660be017fc14d031f2c462d456b0034b61d7b",
+    "record_count": 360
+  },
+  {
+    "path": "knowledge/destinations/database/attractions/shenzhen/attractions.csv",
+    "sha256": "001aa18995b37403e63b24eb1ba38e9f7ae2ec8614c0a343809298f285d2317c",
+    "record_count": 306
+  },
+  {
+    "path": "knowledge/destinations/database/attractions/suzhou/attractions.csv",
+    "sha256": "2f6300639a75a8a3594fa1ed68597dfdcf7274c51f9799a2d2d90f1db964f079",
+    "record_count": 359
+  },
+  {
+    "path": "knowledge/destinations/database/attractions/wuhan/attractions.csv",
+    "sha256": "85a7baf41fe6f5a1ae630eb66a88c7e8c204bee57db00b8deb8b632669b5e062",
+    "record_count": 334
+  },
+  {
+    "path": "knowledge/destinations/database/restaurants/beijing/restaurants_beijing.csv",
+    "sha256": "264be9a32348d7f98a1b9ae4fe8f309b70f8f4f08b513c7a65d2ba28d589e413",
+    "record_count": 470
+  },
+  {
+    "path": "knowledge/destinations/database/restaurants/chengdu/restaurants_chengdu.csv",
+    "sha256": "aee043d83c37cdec6937500a95c04c4d695e05c16f26df99876b5a7571df870f",
+    "record_count": 467
+  },
+  {
+    "path": "knowledge/destinations/database/restaurants/chongqing/restaurants_chongqing.csv",
+    "sha256": "f0f5cde31667a09adbd5145a8435eaedebb14410dc402f026348a4ea59d75ed3",
+    "record_count": 437
+  },
+  {
+    "path": "knowledge/destinations/database/restaurants/guangzhou/restaurants_guangzhou.csv",
+    "sha256": "b02acf3ba100404cb87cd1b35ca42587052441109bc9deedcca63a329dcc1bc9",
+    "record_count": 467
+  },
+  {
+    "path": "knowledge/destinations/database/restaurants/hangzhou/restaurants_hangzhou.csv",
+    "sha256": "0e4e6148e45c2432123457dd57cdcc0294b8af1b2522d999f06172e33848adb9",
+    "record_count": 458
+  },
+  {
+    "path": "knowledge/destinations/database/restaurants/nanjing/restaurants_nanjing.csv",
+    "sha256": "238ff75809bebbc2166bae9db6f4ecda991c5771bde77e79788e7d0da8ee5d24",
+    "record_count": 468
+  },
+  {
+    "path": "knowledge/destinations/database/restaurants/shanghai/restaurants_shanghai.csv",
+    "sha256": "a9ef7c3dcd791f9c679928f5db055cc1472ca6e7c6419f3d539768361d57cc2a",
+    "record_count": 484
+  },
+  {
+    "path": "knowledge/destinations/database/restaurants/shenzhen/restaurants_shenzhen.csv",
+    "sha256": "c1adf97293e968c20afe618406e1943b9f262f79453d4b2e19a025a48ad48038",
+    "record_count": 478
+  },
+  {
+    "path": "knowledge/destinations/database/restaurants/suzhou/restaurants_suzhou.csv",
+    "sha256": "f66071954604f1f9318f3bb6b7ac7fba051783279abf4a8c6e9d723106653ff1",
+    "record_count": 469
+  },
+  {
+    "path": "knowledge/destinations/database/restaurants/wuhan/restaurants_wuhan.csv",
+    "sha256": "0cc4388460c477f9a23265f9b60493f8dac904e43a9fee807514f6e24e83d6f4",
+    "record_count": 457
+  },
+  {
+    "path": "knowledge/destinations/database/accommodations/beijing/accommodations.csv",
+    "sha256": "b48f3d5576d60aac51071b3cb4435e5def18b2b00ed25a4a2b34d8543e123194",
+    "record_count": 401
+  },
+  {
+    "path": "knowledge/destinations/database/accommodations/chengdu/accommodations.csv",
+    "sha256": "c554810aa62f55df306105b1b93959ca71ca4ea9e29be7709d730664c67567cc",
+    "record_count": 379
+  },
+  {
+    "path": "knowledge/destinations/database/accommodations/chongqing/accommodations.csv",
+    "sha256": "a431fc16c2948fa84da5e741b9a62acd6b99cb317abd425f060e7b7959e21bf1",
+    "record_count": 373
+  },
+  {
+    "path": "knowledge/destinations/database/accommodations/guangzhou/accommodations.csv",
+    "sha256": "97c5c7125f97e76c16560532e2a59d30514982bcc8361bd2151b5d2635b2c0db",
+    "record_count": 400
+  },
+  {
+    "path": "knowledge/destinations/database/accommodations/hangzhou/accommodations.csv",
+    "sha256": "844e32ee235545c24d31d58eade392b40879a73a77bb983b8ca06b08dfaafc1a",
+    "record_count": 378
+  },
+  {
+    "path": "knowledge/destinations/database/accommodations/nanjing/accommodations.csv",
+    "sha256": "657951ada973394e842451ec7bb2529a66632ca63de89322a6fe4776d6ec80ab",
+    "record_count": 373
+  },
+  {
+    "path": "knowledge/destinations/database/accommodations/shanghai/accommodations.csv",
+    "sha256": "14ebeffe075efb2d0ba060837a73ddde997bf8afad7e79d9cf0ed4a9be47df6f",
+    "record_count": 403
+  },
+  {
+    "path": "knowledge/destinations/database/accommodations/shenzhen/accommodations.csv",
+    "sha256": "5e0c0e401420c6fa4711893465c8afa4f05947390e350f243de3008c963d415b",
+    "record_count": 498
+  },
+  {
+    "path": "knowledge/destinations/database/accommodations/suzhou/accommodations.csv",
+    "sha256": "e3c6a68e12e03b55737fb7b45828fe46efa6912217d3de12f71decd0b438e41d",
+    "record_count": 293
+  },
+  {
+    "path": "knowledge/destinations/database/accommodations/wuhan/accommodations.csv",
+    "sha256": "3886e45c906faf200dee25cc206b1e87f252fcdc98079ac7ef6b4a9cba0e30a5",
+    "record_count": 368
+  },
+  {
+    "path": "knowledge/destinations/database/poi/beijing/poi.json",
+    "sha256": "9c530706dcac09f875b5111b011ab5a24270824bfb9d3f491fe1f9bdc6626c78",
+    "record_count": 1238
+  },
+  {
+    "path": "knowledge/destinations/database/poi/chengdu/poi.json",
+    "sha256": "cc94c3394c5bf94d0ba9c4b625be93f570c936b1a293471971098aa2ad70f1cc",
+    "record_count": 1210
+  },
+  {
+    "path": "knowledge/destinations/database/poi/chongqing/poi.json",
+    "sha256": "2b6171b2e2fc052bd1454a10188e3dbaf161d64c12b27e33b3418d6ab99e42a7",
+    "record_count": 1188
+  },
+  {
+    "path": "knowledge/destinations/database/poi/guangzhou/poi.json",
+    "sha256": "3021df4f061877cf178003d4b8ee9cef696008e366f711f622377db2a1be97e0",
+    "record_count": 1238
+  },
+  {
+    "path": "knowledge/destinations/database/poi/hangzhou/poi.json",
+    "sha256": "f636c025ccd8fd12e1c6b056bc96c8cfafb2c17f3172af369e40cbe5e0e86885",
+    "record_count": 1227
+  },
+  {
+    "path": "knowledge/destinations/database/poi/nanjing/poi.json",
+    "sha256": "e985b2e74521c40052e93c2e7b9bdb5633003554a9ee45e5b87852e552773e65",
+    "record_count": 1184
+  },
+  {
+    "path": "knowledge/destinations/database/poi/shanghai/poi.json",
+    "sha256": "e5dbe2bd63936bdb1af51632ae588a7feaa792cd64257065b20da66622b05321",
+    "record_count": 1269
+  },
+  {
+    "path": "knowledge/destinations/database/poi/shenzhen/poi.json",
+    "sha256": "114b98fbb8b4bd844589bff2d927b3562df8a241199c6dc46ffd3ad19d95273f",
+    "record_count": 1294
+  },
+  {
+    "path": "knowledge/destinations/database/poi/suzhou/poi.json",
+    "sha256": "818a3c5888202dd43c651b340017f0e5e7d012275ef326bf25dc5d0c9257ba62",
+    "record_count": 1149
+  },
+  {
+    "path": "knowledge/destinations/database/poi/wuhan/poi.json",
+    "sha256": "0cc19029c3921797bc2adee8c28f7046eb348070c2bd1bc1c9680465f0002ec8",
+    "record_count": 1175
+  },
+  {
+    "path": "knowledge/destinations/database/transportation/subways.json",
+    "sha256": "69e17beac7c4eddcecc3c438735b07643919957ecd2ac6755fe641be7d4162a8",
+    "record_count": 25
+  },
+  {
+    "path": "knowledge/destinations/database/transportation/subways.json",
+    "sha256": "69e17beac7c4eddcecc3c438735b07643919957ecd2ac6755fe641be7d4162a8",
+    "record_count": 19
+  },
+  {
+    "path": "knowledge/destinations/database/transportation/subways.json",
+    "sha256": "69e17beac7c4eddcecc3c438735b07643919957ecd2ac6755fe641be7d4162a8",
+    "record_count": 16
+  },
+  {
+    "path": "knowledge/destinations/database/transportation/subways.json",
+    "sha256": "69e17beac7c4eddcecc3c438735b07643919957ecd2ac6755fe641be7d4162a8",
+    "record_count": 23
+  },
+  {
+    "path": "knowledge/destinations/database/transportation/subways.json",
+    "sha256": "69e17beac7c4eddcecc3c438735b07643919957ecd2ac6755fe641be7d4162a8",
+    "record_count": 12
+  },
+  {
+    "path": "knowledge/destinations/database/transportation/subways.json",
+    "sha256": "69e17beac7c4eddcecc3c438735b07643919957ecd2ac6755fe641be7d4162a8",
+    "record_count": 13
+  },
+  {
+    "path": "knowledge/destinations/database/transportation/subways.json",
+    "sha256": "69e17beac7c4eddcecc3c438735b07643919957ecd2ac6755fe641be7d4162a8",
+    "record_count": 17
+  },
+  {
+    "path": "knowledge/destinations/database/transportation/subways.json",
+    "sha256": "69e17beac7c4eddcecc3c438735b07643919957ecd2ac6755fe641be7d4162a8",
+    "record_count": 8
+  },
+  {
+    "path": "knowledge/destinations/database/transportation/subways.json",
+    "sha256": "69e17beac7c4eddcecc3c438735b07643919957ecd2ac6755fe641be7d4162a8",
+    "record_count": 14
+  },
+  {
+    "path": "knowledge/destinations/database/transportation/subways.json",
+    "sha256": "69e17beac7c4eddcecc3c438735b07643919957ecd2ac6755fe641be7d4162a8",
+    "record_count": 14
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_上海_to_北京.json",
+    "sha256": "4b8238c84ec5b90a9e4a94725e7b3d9a57156797d27dc1970acbaa54a56e0c5d",
+    "record_count": 49
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_上海_to_南京.json",
+    "sha256": "8faab5437587973646c6d8499b37431326ba9b1f519651e3387cded3113dd8fe",
+    "record_count": 381
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_上海_to_广州.json",
+    "sha256": "c38b772421f384fa4d77eb321d84352e906c54455381e0e9f8a9d9da1a55c515",
+    "record_count": 8
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_上海_to_成都.json",
+    "sha256": "8940a57bab4650f739b3f9b9283d1e146f08a941b59ef8d243354facc3515191",
+    "record_count": 27
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_上海_to_杭州.json",
+    "sha256": "e5064d6d0d28ec96e25b09f8183bc3af5732403856d6ec0a9e7c253d7c9efbc0",
+    "record_count": 229
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_上海_to_武汉.json",
+    "sha256": "53cec90b952e083b1fa5ace61b3f687aa084f477fb6d7813d395d1f021c2501f",
+    "record_count": 25
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_上海_to_深圳.json",
+    "sha256": "ff205497347a46e4d6e3a63f318417f0f4a5156d7695442c1d7273d44cd7b0e4",
+    "record_count": 21
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_上海_to_苏州.json",
+    "sha256": "b0f261423b5d333ad871aa3d5cc90fbf4227a841d8f9e823eb48f4241ac56712",
+    "record_count": 316
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_上海_to_重庆.json",
+    "sha256": "fdcd4de3432893bc24b9446dcb0a8bc265ff2a8c568fd6f5df66b28e9fd1c3e8",
+    "record_count": 30
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_北京_to_上海.json",
+    "sha256": "f1bdd7530e29f3d2524fa109da3e8aa702b124c7f8fac916747b431930cf2d2d",
+    "record_count": 51
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_北京_to_南京.json",
+    "sha256": "0264874b95cae7b4e94b8ff287f5b6e3bbf492f077572659f6159a179867be4a",
+    "record_count": 72
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_北京_to_广州.json",
+    "sha256": "d92836a73c3b2aea5092156b6d06093191c3e6c765aec9144830fc9046c0aee6",
+    "record_count": 16
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_北京_to_成都.json",
+    "sha256": "293a502e36222da48151b8c6749b727a07c8b59233220b024e9bc01101e6bab6",
+    "record_count": 11
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_北京_to_杭州.json",
+    "sha256": "7aac43dff6c221f943c10df3854ed0247fea159ed93de985d5ea409b5f2686f9",
+    "record_count": 27
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_北京_to_武汉.json",
+    "sha256": "be0ed947b2d6b2987aefc58d6874ad586b8e84d632bb9f235679cc8cf8950d67",
+    "record_count": 31
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_北京_to_深圳.json",
+    "sha256": "251966172f1051fad515cdff1df74b1ffcc8b29ab42e5843cd8b680de9fa915f",
+    "record_count": 11
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_北京_to_苏州.json",
+    "sha256": "cc79c03696d49e0b7c184e095289eaa0c5f9e54f154045ef90137b9dcf11d38a",
+    "record_count": 24
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_北京_to_重庆.json",
+    "sha256": "4ad008cc220d2b26a7e5aeb2ea986b722a604e0601accdd0b1a4ba0ae0927cb0",
+    "record_count": 11
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_南京_to_上海.json",
+    "sha256": "7e49a3755e3f4b76542583737e2339d4c877c3d1ef2790894ff2906ab09f2bf1",
+    "record_count": 400
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_南京_to_北京.json",
+    "sha256": "d8441ae63864a610c15e909447b6324a54fe926375eff8befc990b7ff5912506",
+    "record_count": 72
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_南京_to_广州.json",
+    "sha256": "4697073c2e3ed033f1273e01178ef781e7ab6f4426462f2b0843aadea52460f5",
+    "record_count": 4
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_南京_to_成都.json",
+    "sha256": "9072b22b502c8872d158cef13e74f2535d1c0bd7832c2a40a097e6b0df418936",
+    "record_count": 25
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_南京_to_杭州.json",
+    "sha256": "6cdf052fbec5c5a09b833aafe68f76d2d7bbc176978f5ae720b503b00af03c2c",
+    "record_count": 190
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_南京_to_武汉.json",
+    "sha256": "7597c4c55e61552a498fbf7fc4ab3b6a20b17f0ce43fbc7aec5c28e42c4a3153",
+    "record_count": 41
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_南京_to_深圳.json",
+    "sha256": "ac262265b03a452265e101a5dc32166cd65febb65c798e1887a3593e2136eacd",
+    "record_count": 13
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_南京_to_苏州.json",
+    "sha256": "0eb4eef9c2480daad3eeb4d1ae7a117ea6ae2b30a43c6d550917f50444240cce",
+    "record_count": 319
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_南京_to_重庆.json",
+    "sha256": "216e29ee38be7b6b6618d30145be430fa58e9681a113dba6fe99169863544552",
+    "record_count": 31
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_广州_to_上海.json",
+    "sha256": "babae5b78c0dc2b0922471f0738ae6c30eb83f23f2a09f3302fe5f096a62022a",
+    "record_count": 8
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_广州_to_北京.json",
+    "sha256": "8b55d50df942160d3a643c0056cb37a7c3249d0d980e1b3cbb79663328036f4e",
+    "record_count": 16
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_广州_to_南京.json",
+    "sha256": "ec232c9d9353ffb6b4449623e4f9b982da0b50e68bdde76a799b0c5a27144688",
+    "record_count": 4
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_广州_to_成都.json",
+    "sha256": "a34d1a4fd62a52eeb85176bc95e8874ea851e0a466a1d690fe1c007a0b1eee60",
+    "record_count": 20
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_广州_to_杭州.json",
+    "sha256": "ebcc072ab03c5bb06e9c34ab04dee20744ee8f1ef7c69acf615fce95947cb6a6",
+    "record_count": 16
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_广州_to_武汉.json",
+    "sha256": "c7f3a7149f210da2736b251aaf156853da841e8566137d327b722d2d8847fc07",
+    "record_count": 74
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_广州_to_深圳.json",
+    "sha256": "be1bbbb96f462c60e858502745e5ebe1a65dcd8d55877e60de77dba8b73ade47",
+    "record_count": 297
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_广州_to_苏州.json",
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "record_count": 0
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_广州_to_重庆.json",
+    "sha256": "ba80df5e9668e9a7834b966df5859d06cb3bc6245619ca8915f710215289a6be",
+    "record_count": 28
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_成都_to_上海.json",
+    "sha256": "6960b5eadb5e29bc9b2d7f4ea011f7c84c97ee5e1d3b87142180d32005b1b6ff",
+    "record_count": 18
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_成都_to_北京.json",
+    "sha256": "8435dd25bae728fdb1135029ddceecdd9deea9e7806fb37f56ec348ec3fcd886",
+    "record_count": 11
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_成都_to_南京.json",
+    "sha256": "d52623bb0e440eef44c987d6ce56df4c9d23a208e973e69be6933b5fffabe8a4",
+    "record_count": 16
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_成都_to_广州.json",
+    "sha256": "35d84e981f72dd1af6a134ddd534b66123f7737bd3331d2593a1ec14bfea9645",
+    "record_count": 17
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_成都_to_杭州.json",
+    "sha256": "084a37bbe9bbd09ce3847c99da364976c6e8b96a4eab00d698f68caa1c79cb1a",
+    "record_count": 8
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_成都_to_武汉.json",
+    "sha256": "e8956a766ca1441658471ea6181ae6cee370d6d2370dee9df82c12afad81767a",
+    "record_count": 3
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_成都_to_深圳.json",
+    "sha256": "dafd54abfa39ae2c3d0d85bba40d8a0a9b3b7f429605827f3142c3c3f54edbe1",
+    "record_count": 3
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_成都_to_苏州.json",
+    "sha256": "90e5a2653b3f7c172342a3bd1304e943f4a88ecef518332f6f340766118b7ee6",
+    "record_count": 9
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_成都_to_重庆.json",
+    "sha256": "1ab00fc3705a71a19ed8b285d25fcd398aa7e180e5e44232f6fe218d1ec895a9",
+    "record_count": 97
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_杭州_to_上海.json",
+    "sha256": "b2dc6aa1078dbbdd1838ddf0cce2ccac6b6aef2d0109aae078dbec32e443f91f",
+    "record_count": 215
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_杭州_to_北京.json",
+    "sha256": "a81ec7b7c9e41257b066a9139f5614cbb1008917b19dc5e616a33089ef40e8a1",
+    "record_count": 28
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_杭州_to_南京.json",
+    "sha256": "b766f78eb6aaa59328aea018cb10d2550994d77ef021ed7ff184ab037d720ddd",
+    "record_count": 173
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_杭州_to_广州.json",
+    "sha256": "c7a2a8db5fecc71dd164a4225015fe3d2d640bc37d8a412d27bd5449f972a047",
+    "record_count": 15
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_杭州_to_成都.json",
+    "sha256": "b0d161a62ed197e6bedba57995825ba0764bbd383038b9912a52c2a515e9e266",
+    "record_count": 10
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_杭州_to_武汉.json",
+    "sha256": "0d6a4b65aae834bc8f6f2da2c679b94c34417c875efa61625a19880ec1e50d99",
+    "record_count": 21
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_杭州_to_深圳.json",
+    "sha256": "5a13a4e08389d299a3b42dd4a9c8ba5960b277bc3d6ffed8e2d8ba6f3dce9084",
+    "record_count": 25
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_杭州_to_苏州.json",
+    "sha256": "995c6ed6dee32269b05874f4877a1741cc5e620a1ca11875377207aecf0b059b",
+    "record_count": 59
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_杭州_to_重庆.json",
+    "sha256": "ae6635e1863f2cf2ed65d443643ac12c476c1b34c5e4ecca526ecf8a99eff334",
+    "record_count": 18
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_武汉_to_上海.json",
+    "sha256": "afd68a84237515edb74ebc81f39ef0644eefd1328ad2ac2b7ad93a23d4e2d537",
+    "record_count": 23
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_武汉_to_北京.json",
+    "sha256": "50dd9eca1071db0c86023be38701c0090ee1e5a076cc2ca62197add332cee9e0",
+    "record_count": 31
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_武汉_to_南京.json",
+    "sha256": "f189be7a84d55cd6b1c5e5d231f9c583f485f329c42000fc892afafdc6070964",
+    "record_count": 34
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_武汉_to_广州.json",
+    "sha256": "04048a0fba4fdb8bec6914fdbe5e84581cab323d76482afaec7746be2952ed6a",
+    "record_count": 72
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_武汉_to_成都.json",
+    "sha256": "965222fafb8041fd440c6a70255aedbf1c79dc34507da45e4842de8c5d18876a",
+    "record_count": 4
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_武汉_to_杭州.json",
+    "sha256": "35295bdc18959e90554f668a99655a7704d0fd8cd9e749659e3583cdfdc1bbef",
+    "record_count": 16
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_武汉_to_深圳.json",
+    "sha256": "0e377a5362e44530d53e3f9585793ac30dd5e4630da0bf8440e488bf35da98e0",
+    "record_count": 39
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_武汉_to_苏州.json",
+    "sha256": "bc17d9854215cb3091d18762d6bd53ea2bb827b3865716c3dcdb8aa9536a141a",
+    "record_count": 13
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_武汉_to_重庆.json",
+    "sha256": "41fa9e0fd879235de3d94bab3dcab4ac229e380760a42948905c43f48abac8ca",
+    "record_count": 12
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_深圳_to_上海.json",
+    "sha256": "cebee92ade1227e95993bbce0f22b0d61a32357bbcbc0547773028f9638c3005",
+    "record_count": 21
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_深圳_to_北京.json",
+    "sha256": "9c16b275d66dd986ce2340282a213396b0a7344a8876333d0e08eee2fc6016f1",
+    "record_count": 9
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_深圳_to_南京.json",
+    "sha256": "2858cd5bd297b28a1b47687cc461a88da9daf3843461b993934d90df6b1a8f18",
+    "record_count": 12
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_深圳_to_广州.json",
+    "sha256": "4669d3e826a37bd6e421bec3172973998dda90f38e521de58866395823a215d0",
+    "record_count": 304
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_深圳_to_成都.json",
+    "sha256": "f6c7457aab38c77c602384f83aad53af1517fcf753a0e476c257943489da1896",
+    "record_count": 3
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_深圳_to_杭州.json",
+    "sha256": "0ae68fe249704ca199250051a3874729c62035ad6df2a843e49a7fde14f4561c",
+    "record_count": 25
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_深圳_to_武汉.json",
+    "sha256": "4028d7f8bb7300f284ae9e0df218ecaa6d69e4e40db7e2a101a47126e40753d4",
+    "record_count": 45
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_深圳_to_苏州.json",
+    "sha256": "02ac43325a521ce7c8f93b24fe8cf8a805ca057346ed31edf61e1a8ecb360a8f",
+    "record_count": 7
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_深圳_to_重庆.json",
+    "sha256": "ef99cbfd965f9368fc790e15ae9688879079647a63a3adc91eb9d989cd34709e",
+    "record_count": 8
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_苏州_to_上海.json",
+    "sha256": "f6fca6e9e6be7ec29f8195bcc02152d82d3f5966567c594a46d46e819f186912",
+    "record_count": 354
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_苏州_to_北京.json",
+    "sha256": "10d5426e138cee37125cd0e3fcaec8b23e3252bb3d2e0bffecabd71d6adb843a",
+    "record_count": 22
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_苏州_to_南京.json",
+    "sha256": "6dcd38429293240ee92e800db3eaa28a307d1160acdf9497add0dd8f27319c79",
+    "record_count": 293
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_苏州_to_广州.json",
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "record_count": 0
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_苏州_to_成都.json",
+    "sha256": "9feb1c375367563b9a25832671c740b66c690664844a57ba358f0cc8560a08d1",
+    "record_count": 15
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_苏州_to_杭州.json",
+    "sha256": "4ff30dcbd03f62263a40fe234d7488980670d9fc4f24f11224d0829284a5ebf7",
+    "record_count": 64
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_苏州_to_武汉.json",
+    "sha256": "8f9044518b4d612e319cdcc1c591e3cdc6dfb29e8b33c5aa6cf85113be6f3c0b",
+    "record_count": 11
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_苏州_to_深圳.json",
+    "sha256": "842665d5b601ae71ce92d52f9d07782a02980b062ee0a630ce9cecfe79779baa",
+    "record_count": 7
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_苏州_to_重庆.json",
+    "sha256": "9a7eef60103a7d4d9903d919fa8b8b801167375bfc05ab974234c8a58eeb453c",
+    "record_count": 16
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_重庆_to_上海.json",
+    "sha256": "adbea90ca505805915b606d0ef827415c1ec8aa7653086474989ae8d6ac6456a",
+    "record_count": 23
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_重庆_to_北京.json",
+    "sha256": "267249ecb8378fd437f00168726ee5d5bba30d85aa8dde0dec6a092bcb936150",
+    "record_count": 11
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_重庆_to_南京.json",
+    "sha256": "12b0ded593d5b8841de6f4dde95705fc6f94db32f21d61daf17f2c71882c1b88",
+    "record_count": 22
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_重庆_to_广州.json",
+    "sha256": "ee2521ab063066deb7ffae37b85a8a35415d26e84007c7168cebc3b259d86529",
+    "record_count": 31
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_重庆_to_成都.json",
+    "sha256": "2fe1d03f013f2a90bd56f0c2c1c230cd9f5629e3e3012072ac512d5aa9b136d3",
+    "record_count": 110
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_重庆_to_杭州.json",
+    "sha256": "79075afe9328bb0223debfb53e1d3d0625d085f86d42e4bf1b5126c4a1408b30",
+    "record_count": 12
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_重庆_to_武汉.json",
+    "sha256": "45a6430bff588547cf9ae98b8d1e9325bc7137450da41291675d295de8fea549",
+    "record_count": 11
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_重庆_to_深圳.json",
+    "sha256": "61e6bc3c11f8739c94bded11d7d744ff34bcbc527ef8ff141f17706fec9bde52",
+    "record_count": 8
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/train/from_重庆_to_苏州.json",
+    "sha256": "0dcfd64fd48143969c9118510261db507362386cb3806e7cea59eb9018dbd411",
+    "record_count": 13
+  },
+  {
+    "path": "knowledge/destinations/database/intercity_transport/airplane.jsonl",
+    "sha256": "1ba0004c95d73e8d43401888afe1de1045d45c998ef7d3140d57274acdac51a1",
+    "record_count": 720
+  }
+]

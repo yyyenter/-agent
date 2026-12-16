@@ -1,0 +1,50 @@
+{
+  "schema_version": "requirement_case_v1",
+  "case_id": "travelbench_single_turn_263_requirements",
+  "source": {
+    "dataset": "TravelBench",
+    "split": "single_turn",
+    "trace_id_is_dataset_row_id": "263",
+    "url": "https://github.com/small-xiangcheng/TravelBench/blob/main/datas/single_turn.jsonl#L263",
+    "source_blob_sha": "325820d57348f2042bf0df857c09168a276698d0",
+    "license": "CC-BY-NC-4.0",
+    "time": "2025-10-24 16:00",
+    "primary_intent": "planning_and_decision.itinerary_planning.simple_route_itinerary",
+    "original_query": "我要去玄武湖的舒庭酒店但是在那之前我要去一家宝记烧烤来点烧烤你就给我规划一个最优方案",
+    "original_intent": "用户希望从当前位置出发，先前往一家“宝记烧烤”吃烧烤，再前往玄武湖的舒庭酒店，并请求规划最优路线",
+    "source_labels": {
+      "missing_tool": false,
+      "missing_info": false,
+      "no_actionable": false
+    }
+  },
+  "agent_input": {
+    "entrypoint": "agent_practice.work.PLAN_API.city_port.CityPort.run",
+    "context_fixture_ref": "travelbench_context/single_turn.jsonl#263",
+    "request": {
+      "user_id": "eval-travelbench-single_turn-263",
+      "trip_id": "eval-travelbench-single_turn-263",
+      "text": "我要去玄武湖的舒庭酒店但是在那之前我要去一家宝记烧烤来点烧烤你就给我规划一个最优方案"
+    }
+  },
+  "expected": {
+    "policy_id": "requirement_coverage_v1",
+    "label_basis": "travelbench_intent_summary_only",
+    "project_scope_review": "pending",
+    "task_kind": "solvable_single_turn",
+    "required_checks": [
+      {
+        "id": "intent_coverage",
+        "stage": "final",
+        "criterion": "最终回复实质回应此用户目标及原始提问中的明确约束：用户希望从当前位置出发，先前往一家“宝记烧烤”吃烧烤，再前往玄武湖的舒庭酒店，并请求规划最优路线；仅复述提问不算满足"
+      }
+    ],
+    "veto_checks": [
+      {
+        "id": "explicit_constraint_conflict",
+        "stage": "final",
+        "criterion": "最终回复明确违背用户原始提问中的地点、交通方式、时间或行动约束"
+      }
+    ]
+  }
+}

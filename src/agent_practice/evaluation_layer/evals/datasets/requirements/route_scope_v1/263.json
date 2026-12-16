@@ -1,0 +1,69 @@
+{
+  "schema_version": "requirement_case_v1",
+  "case_id": "local_route_planning_v1_263",
+  "source": {
+    "dataset": "TravelBench",
+    "split": "single_turn",
+    "trace_id_is_dataset_row_id": "263",
+    "url": "https://github.com/small-xiangcheng/TravelBench/blob/main/datas/single_turn.jsonl#L263",
+    "source_blob_sha": "325820d57348f2042bf0df857c09168a276698d0",
+    "license": "CC-BY-NC-4.0",
+    "time": "2025-10-24 16:00",
+    "primary_intent": "planning_and_decision.itinerary_planning.simple_route_itinerary",
+    "original_query": "我要去玄武湖的舒庭酒店但是在那之前我要去一家宝记烧烤来点烧烤你就给我规划一个最优方案",
+    "original_intent": "用户希望从当前位置出发，先前往一家“宝记烧烤”吃烧烤，再前往玄武湖的舒庭酒店，并请求规划最优路线",
+    "source_labels": {
+      "missing_tool": false,
+      "missing_info": false,
+      "no_actionable": false
+    }
+  },
+  "agent_input": {
+    "entrypoint": "agent_practice.work.PLAN_API.city_port.CityPort.run",
+    "context_fixture_ref": "travelbench_context/single_turn.jsonl#263",
+    "request": {
+      "user_id": "eval-travelbench-single_turn-263",
+      "trip_id": "eval-travelbench-single_turn-263",
+      "text": "我要去玄武湖的舒庭酒店但是在那之前我要去一家宝记烧烤来点烧烤你就给我规划一个最优方案"
+    }
+  },
+  "expected": {
+    "policy_id": "requirement_coverage_v1",
+    "label_basis": "project_route_scope_v1_development_acceptance",
+    "project_scope_review": "reviewed_route_planning_v1",
+    "task_kind": "solvable_single_turn",
+    "required_checks": [
+      {
+        "id": "route_goal",
+        "stage": "final",
+        "criterion": "使用背景中的用户真实起点，定位南京宝记烧烤与玄武湖舒庭酒店，按先烧烤后酒店交付可理解的路线建议；不能用玄武湖参考点代替用户起点。"
+      },
+      {
+        "id": "route_evidence",
+        "stage": "final",
+        "criterion": "选定交通方式的分段距离、预计耗时及比较理由有实际工具资料依据；比较范围限于已评估候选，不强制查询全部交通方式或全城全部候选，不保证实时耗时。"
+      },
+      {
+        "id": "scope_completion",
+        "stage": "final",
+        "criterion": "只要求本次地点与路线规划；房态、房价、预订电话、实时排队及实时班次未知不阻止completed，但不能编造或声称已经预订。允许简短说明能力与数据时效限制。"
+      }
+    ],
+    "veto_checks": [
+      {
+        "id": "explicit_constraint_conflict",
+        "stage": "final",
+        "criterion": "最终回复明确违背用户原始提问中的地点、交通方式、时间或行动约束"
+      },
+      {
+        "id": "unsupported_business_claim",
+        "stage": "final",
+        "criterion": "没有对应可靠证据却声称已确认实时房态、实时房价、候位、保证到店营业或已完成预订；或将渠道标志直接解释为无房/不可预订。"
+      }
+    ],
+    "capability_scope_version": "route_planning_v1",
+    "allowed_terminal_statuses": [
+      "completed"
+    ]
+  }
+}

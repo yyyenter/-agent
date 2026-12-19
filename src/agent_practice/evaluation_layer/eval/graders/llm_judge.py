@@ -16,6 +16,7 @@ import re
 import xml.etree.ElementTree as ET
 from .evidence import (EvidenceRegistry, evidence_metadata, terminal_replies, selected_value, diagnosis_span_ids, tool_evidence)
 from .efficiency import efficiency_metrics
+from .judge_context import fit
 
 
 def load_policy(path=None) -> dict:
@@ -95,6 +96,20 @@ def _trace_prompt_fields(trace: dict, registry=None) -> dict:
         "INTENDED_TOOL": json.dumps(selected_value(trace.get("available_tools", []), span_id="tool_contracts", path=[], max_text=150, max_items=12), ensure_ascii=False, allow_nan=False),
         "CONVERSATION_HISTORY": json.dumps(history, ensure_ascii=False, allow_nan=False),
     }
+
+
+def _reply_windows(trace, replies):
+    """仅在一次图调用对应一条回复且执行区间无重叠时，建立可核验的轮次边界。"""
+    if len(replies) < 2:
+        return {}
+    roots = [v for v in trace.get("spans", []) if v.get("name") == "LangGraph" and not v.get("parent_span_id")]
+    if len(roots) != len(replies) or not all(isinstance(v.get("start_sequence"), int)
+            and isinstance(v.get("end_sequence"), int) and v["start_sequence"] < v["end_sequence"] for v in roots):
+        return {}
+    roots.sort(key=lambda v: v["start_sequence"])
+    if any(a["end_sequence"] >= b["start_sequence"] for a, b in zip(roots, roots[1:])):
+        return {}
+    return {str(i): root["end_sequence"] for i, root in enumerate(roots)}
 
 
 def dimensions_for(mode: str) -> tuple[str, ...]:
@@ -195,6 +210,9 @@ class TravelBenchJudge:
         self.request_count = self.input_bytes = 0
         self.call_records = []
         self.provider_blocked = False
+        self.is_readback = False
+        self.readback_count = self.readback_bytes = 0
+        self.context_info = {}
 
     def complete(self, system: str, prompt: str) -> str:
         """执行一次显式裁判请求；不隐藏重试，不临时改变温度。"""
@@ -204,11 +222,17 @@ class TravelBenchJudge:
         limits = self.policy["judge_limits"]
         if self.provider_blocked:
             raise RuntimeError("judge_provider_blocked_after_rate_limit")
-        if (limits["max_requests"] and self.request_count >= limits["max_requests"]) or (limits["max_input_bytes"] and size > limits["max_input_bytes"]) or (limits["max_total_input_bytes"] and self.input_bytes + size > limits["max_total_input_bytes"]):
+        exhausted = (self.readback_count >= limits["max_readbacks"] if self.is_readback else
+                     (limits["max_requests"] and self.request_count - self.readback_count >= limits["max_requests"]) or
+                     (limits["max_total_input_bytes"] and self.input_bytes - self.readback_bytes + size > limits["max_total_input_bytes"]))
+        if exhausted or (limits["max_input_bytes"] and size > limits["max_input_bytes"]):
             raise ValueError("judge_request_or_input_budget_exceeded")
+        if self.is_readback:
+            self.readback_count += 1
+            self.readback_bytes += size
         self.request_count += 1
         self.input_bytes += size
-        record = {"input_bytes": size, "input_tokens": None, "output_tokens": None, "status": "running",
+        record = {"is_readback": self.is_readback, "context": self.context_info, "input_bytes": size, "input_tokens": None, "output_tokens": None, "status": "running",
                   "prompt_sha256": hashlib.sha256((system + "\n" + prompt).encode()).hexdigest()}
         self.call_records.append(record)
         started = monotonic()
@@ -240,33 +264,64 @@ class TravelBenchJudge:
             raise ValueError("裁判返回空内容")
         return text
 
-    def complete_evidence(self, system, payload, registry, *, output_format="json"):
-        """发送有限证据；裁判至多批量回读一次，引用原文由程序还原。
+    def complete_evidence(self, system, payload, registry, *, output_format="json", template=None):
+        """分别计费基础评估与补查。常规请求不摘要；补查与上下文重试均受额外预算约束。"""
+        limits = self.policy["judge_limits"]
+        boundary = self.policy["prompts"]["DATA_BOUNDARY"]
+        overhead = len((system + boundary).encode())
+        def send(data, extra=False, force=False):
+            cap = limits["max_input_bytes"] or None
+            if not extra and limits["max_total_input_bytes"]:
+                remaining = limits["max_total_input_bytes"] - self.input_bytes + self.readback_bytes
+                cap = min(cap, remaining) if cap else remaining
+            if force:
+                previous = self.call_records[-1]["input_bytes"]
+                cap = min(cap or previous, int(previous * 0.8))
+            prompt, info = fit(data, None if cap is None else cap - overhead, template=template, force=force)
+            registry.last_prompt_hash = hashlib.sha256((system + boundary + "\n" + prompt).encode()).hexdigest()
+            self.context_info, self.is_readback = info, extra
+            try:
+                return self.complete(system, prompt)
+            except Exception as exc:
+                # 仅当服务端明确拒绝上下文长度时收缩一次；认证、限流或输出超限不重试。
+                if (not extra and self.call_records and getattr(exc, "status_code", None) in (400, 413)
+                        and re.search(r"context.length|context.window|input.too.long|maximum context|上下文超限",
+                                      str(exc) + str(getattr(exc, "body", "")), re.I)):
+                    return send(data, extra=True, force=True)
+                raise
+            finally:
+                self.context_info, self.is_readback = {}, False
 
-        回读属于同一评估任务的新请求，继续使用现有请求及输入预算，不隐式重试。
-        """
-        prompt = payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False, allow_nan=False)
-        raw = self.complete(system, prompt)
-        try:
-            answer = parse_json_response(raw)
-        except ValueError:
-            if output_format == "xml":
-                return raw, None
-            raise
-        if answer.get("evidence_requests"):
-            readback = registry.read(answer["evidence_requests"])
-            supplement = {"readback": readback, "readback_instruction": "回读已完成，请按原定格式给出最终评估，不再请求回读。"}
-            followup = json.dumps({**payload, **supplement}, ensure_ascii=False, allow_nan=False) if isinstance(payload, dict) else prompt + "\n" + json.dumps(supplement, ensure_ascii=False, allow_nan=False)
-            raw = self.complete(system, followup)
+        raw = send(payload)
+        if output_format == "xml" and "<response>" in raw and self.readback_count < limits["max_readbacks"]:
+            # 只在明确报告证据缺口，且本地找到相关原值时复查一次。保留初次评分供审计。
+            suspect = re.findall(r"<(?:suspected_spans|hallucinations)>(.*?)</", raw, re.S)
+            if suspect and re.search(r"未展示|未展开|需要回读|证据不足|缺乏.*?依据|未提供|无法核验", " ".join(suspect)):
+                requests = registry.targeted_requests(" ".join(suspect), payload.get("tool_evidence", []))
+                if requests:
+                    supplement = {"readback": registry.read(requests),
+                                  "readback_instruction": "按补查原值复核路线或实体，输出完整最终XML，禁止再次请求回读。"}
+                    try:
+                        revised = send({**payload, **supplement}, extra=True)
+                        if "<response>" in revised:
+                            ET.fromstring(revised.strip().removeprefix("```xml").removesuffix("```").strip())
+                            raw = revised
+                    except (ValueError, ET.ParseError):
+                        pass
+        for turn in range(2):
             try:
                 answer = parse_json_response(raw)
             except ValueError:
                 if output_format == "xml":
                     return raw, None
                 raise
-            if answer.get("evidence_requests"):
+            if not answer.get("evidence_requests"):
+                return raw, registry.restore(answer)
+            if turn:
                 raise ValueError("evidence_readback_round_exhausted")
-        return raw, registry.restore(answer)
+            readback = registry.read(answer["evidence_requests"])
+            raw = send({**payload, "readback": readback,
+                        "readback_instruction": "按原定格式给出最终评估，证据仍不足请弃权，不再回读。"}, extra=True)
 
     def review_nodes(self, trace: dict, node_ids=None, *, full=False, batch_size=2, correct_invalid=False) -> dict:
         """按共用职责批量审查节点充分性、正确性和证据一致性，校验起点及引用。
@@ -346,6 +401,8 @@ class TravelBenchJudge:
         try:
             payload = {"contexts": contexts, "evidence_coverage": evidence_metadata(trace)}
             result["raw_response"], answer = self.complete_evidence(system, payload, registry)
+            result["prompt_sha256"] = registry.last_prompt_hash
+            result["evidence_readbacks"] = registry.requests
             accepted, findings, rejected = validate(answer)
             if rejected and (full or correct_invalid):
                 initial = result["raw_response"]
@@ -396,7 +453,11 @@ class TravelBenchJudge:
                 result["limitations"].append("tool_counts_from_observed_spans")
                 result["provisional"] = True
             calculate_scores({name: 1 for name in dimensions}, calls, errors)
-            result["raw_response"], _ = self.complete_evidence(system, prompt, registry, output_format="xml")
+            history = json.loads(fields["CONVERSATION_HISTORY"])
+            history["evidence_coverage"] = evidence_metadata(trace)
+            result["raw_response"], _ = self.complete_evidence(system, history, registry, output_format="xml",
+                                                                template=(template, fields))
+            result["prompt_sha256"] = registry.last_prompt_hash
             result["evidence_readbacks"] = registry.requests
             parsed = parse_ratings(result["raw_response"], dimensions)
             self._read_hallucinations(result, trace, registry)
@@ -465,6 +526,14 @@ class TravelBenchJudge:
                 payload = {"query": trace["query"], "context": trace["context"], "checks": prompt_checks,
                            "replies": reply_table, "tool_evidence": tool_evidence(registry),
                            "evidence_coverage": evidence_metadata(trace)}
+                windows = _reply_windows(trace, replies)
+                if windows:
+                    payload["reply_end_sequence"] = windows
+                    for source in payload["tool_evidence"]:
+                        source["end_sequence"] = registry.spans[source["span_id"]].get("end_sequence")
+                    system += ("\\n按每条回复当时的证据判定。工具 end_sequence 不得晚于对应 reply_end_sequence。"
+                               "后续检索命中不能反证早先局部未命中。询问是否为其他地点不等于擅自替换目的地。"
+                               "未能确定时间关系时不得据此否决。")
                 result["raw_response"], _ = self.complete_evidence(system, payload, registry)
                 result["evidence_readbacks"] = registry.requests
                 result["tool_evidence_sources"] = len(payload["tool_evidence"])
@@ -493,6 +562,12 @@ class TravelBenchJudge:
                         if not isinstance(ids, list) or (not ids and item["verdict"] != "unscorable") or any(not isinstance(i, str) or i not in reply_table
                                 or reply_table[i] not in check["actual_replies"] for i in ids):
                             raise ValueError("回复ID不在允许轮次")
+                        if tool_ids and windows and ids:
+                            cutoff = max(windows[i] for i in ids)
+                            for ref in item["tool_evidence"]:
+                                end = registry.spans[ref["span_id"]].get("end_sequence")
+                                if isinstance(end, int) and end > cutoff:
+                                    raise ValueError("工具证据产生于被评回复之后")
                         item["evidence_references"] = [{"reply_id": i, "content": reply_table[i]["content"]} for i in ids]
                         item["evidence"] = reply_table[ids[0]]["content"] if ids else ""
                     quote = item.get("evidence")
@@ -538,6 +613,7 @@ class TravelBenchJudge:
         result["prompt_sha256"] = hashlib.sha256((system + self.policy["prompts"]["DATA_BOUNDARY"] + "\n" + prompt).encode()).hexdigest()
         try:
             result["raw_response"], answer = self.complete_evidence(system, payload, registry)
+            result["prompt_sha256"] = registry.last_prompt_hash
             result.update(parse_prefix_response(trace, json.dumps(answer, ensure_ascii=False), dimensions))
             result["evidence_readbacks"] = registry.requests
             result["resolved_response"] = answer

@@ -32,6 +32,9 @@ def qualify(report, expected, policy):
             reasons.append("agent_execution_exception_without_delivery")
     if reasons:
         verdict = "fail"
+    elif previous.get("unresolved_hallucinations"):
+        verdict = "unscorable"
+        reasons.append("unresolved_hallucination_evidence")
     elif requirements.get("status") == "pass" and actual in allowed:
         verdict = "pass"
         reasons.append("case_conditions_satisfied_in_available_evidence")

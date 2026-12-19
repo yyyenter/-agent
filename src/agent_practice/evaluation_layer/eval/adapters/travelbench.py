@@ -187,10 +187,15 @@ def evaluate_case(path, judge, *, attribute_errors=False, output_dir=None, **run
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "agent-trace.json").write_text(json.dumps(json_value(trace, run_options.get("secrets", ())),
             ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
-    mode = "multi-turn" if case["source"]["split"] == "multi_turn" or case["agent_input"].get("follow_up") or sum(
-        m.get("role") == "user" for m in trace.get("messages", [])) > 1 else "single-turn"
+    mode = evaluation_mode(case, trace)
     return evaluate_trace(trace, case["expected"], judge, mode=mode, attribute_errors=attribute_errors,
                           output_dir=output_dir, secrets=run_options.get("secrets", ()))
+
+
+def evaluation_mode(case, trace):
+    """回评与真实执行共用对话量规。"""
+    return "multi-turn" if case["source"]["split"] == "multi_turn" or case["agent_input"].get("follow_up") or sum(
+        m.get("role") == "user" for m in trace.get("messages", [])) > 1 else "single-turn"
 
 
 def evaluate_trace(trace, expected, judge, *, mode="single-turn", attribute_errors=False,
@@ -260,6 +265,7 @@ def evaluate_trace(trace, expected, judge, *, mode="single-turn", attribute_erro
     report["qualification"] = qualify(report, expected, judge.policy)
     report["evaluation_coverage"] = assessment_coverage(report, judge.policy)
     report["judge_accounting"] = {"requests": judge.request_count, "input_bytes": judge.input_bytes,
+                                   "supplemental_requests": judge.readback_count, "supplemental_bytes": judge.readback_bytes,
                                    "calls": judge.call_records, "limits": judge.policy["judge_limits"]}
     persist()
     return report

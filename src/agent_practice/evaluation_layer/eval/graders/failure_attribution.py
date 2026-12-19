@@ -45,13 +45,32 @@ class FailureAttributor:
         result["inspected_span_ids"] = sorted(detailed)
         registry = EvidenceRegistry(trace)
         try:
+            # 引用以小型目录交接，不把整个嵌套节点输出反复复制给归因模型。
+            handoff = []
+            for finding in findings:
+                item = {k: v for k, v in finding.items() if k != "evidence"}
+                item["evidence"] = []
+                for ref in finding.get("evidence", []):
+                    if ref["path"] == ["name"] and finding.get("method") == "deterministic":
+                        # 路由规则引用的下游节点名属于图元数据，不是可回读的输入或输出。
+                        if registry.spans[ref["span_id"]]["name"] != ref["value"]:
+                            raise ValueError("路由目标与实际节点名不符")
+                        item["evidence"].append(ref)
+                        continue
+                    validate_reference(ref, registry.spans)
+                    eid = registry.register(ref["span_id"], ref["path"], quote=ref.get("quote"))
+                    registry.presented.add(eid)
+                    value = ref.get("quote", ref.get("value"))
+                    item["evidence"].append({"span_id": ref["span_id"], "path": ref["path"], "evidence_id": eid,
+                        **({"value": value} if not isinstance(value, (list, dict)) and len(str(value)) <= 240 else {})})
+                handoff.append(item)
             payload = {
                 "categories": categories, "query": trace["query"], "context": trace["context"],
                 "messages": trace["messages"],
                 "spans": registry.view(detailed_ids=sorted(detailed)),
                 "evaluation": selected_value(evaluation, span_id="evaluation", path=[], max_text=300, max_items=5),
                 "evidence_coverage": evidence_metadata(trace),
-                "process_findings": selected_value(findings, span_id="findings", path=[], max_text=400, max_items=8),
+                "process_findings": handoff,
                 "first_error_candidates": [f["span_id"] for f in (first_errors or {}).get("first_error_candidates", [])],
                 "first_error_analysis": {"first_error_candidates": [{"span_id": f["span_id"], "location": f["location"]}
                                           for f in (first_errors or {}).get("first_error_candidates", [])]},

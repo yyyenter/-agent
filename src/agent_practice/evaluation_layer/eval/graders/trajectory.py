@@ -58,6 +58,34 @@ def _bounds(span):
     return (start, end) if type(start) is int and type(end) is int and start <= end else None
 
 
+def _output_contract(node, policy):
+    """在发送追问前被拦截时没有新回答。按输入快照独立复核触发条件，防止伪造停机。"""
+    normal = policy["node_contracts"][node["name"]]
+    if node["name"] != "ask_user_node" or node.get("status") != "ok":
+        return normal
+    state, update = node.get("input"), node.get("output")
+    if not isinstance(state, dict) or not isinstance(update, dict):
+        return normal
+    pending, answered = state.get("pending_question"), state.get("answered_questions")
+    if not isinstance(pending, dict) or not isinstance(answered, list):
+        return normal
+    if any(not isinstance(q, dict) or not all(isinstance(q.get(k), str) and q[k].strip()
+            for k in ("field", "text", "question_id")) for q in [*answered, pending]):
+        return normal
+    if len({q["question_id"] for q in [*answered, pending]}) != len(answered) + 1:
+        return normal
+    count = sum(q["field"].strip().casefold() == pending["field"].strip().casefold()
+                or q["text"].strip() == pending["text"].strip() for q in answered)
+    reason = ("clarification_repeat_limit" if count >= 2 else
+              "clarification_turn_limit" if len(answered) >= 5 else None)
+    if (not reason or update.get("stop_reason") != reason or update.get("status") != "running"
+            or update.get("plan_decision") != "compose" or update.get("next_action") != "compose"
+            or update.get("pending_question") is not None or "confirmed_preferences" in update):
+        return normal
+    return {"required_output_fields": ["stop_reason", "pending_question", "status", "plan_decision", "next_action"],
+            "responsibility": "追问保护已触发，清除待答并交给汇总。本次没有向用户发问，不写入新偏好。"}
+
+
 def review_contexts(trace, policy):
     """为每个已结束业务节点组装当时输入、输出及内部执行证据，不加入后续节点。
 
@@ -70,6 +98,7 @@ def review_contexts(trace, policy):
         contract = policy["node_contracts"].get(node["name"])
         if not contract or node["kind"] != "node" or node["status"] not in {"ok", "error", "interrupted"}:
             continue
+        contract = _output_contract(node, policy)
         inside = [span for span in spans.values() if is_descendant(span["span_id"], node["span_id"], spans)]
         if node["status"] == "interrupted":
             contract = {**contract, "interruption": "正常追问中断，检查输入问题与__interrupt__载荷；不要求普通业务返回，不使用未来用户回复。"}
@@ -92,7 +121,7 @@ def run_process_checks(trace, policy):
             check = None
             if rule["kind"] == "required_fields" and span in business and span["status"] == "ok":
                 output = span["output"]
-                required = policy["node_contracts"][span["name"]]["required_output_fields"]
+                required = _output_contract(span, policy)["required_output_fields"]
                 missing = [key for key in required if not isinstance(output, dict) or key not in output]
                 check = {"verdict": "fail" if missing else "pass", "missing_fields": missing,
                          "location": {"kind": "output", "span_id": span["span_id"]},

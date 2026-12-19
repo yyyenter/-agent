@@ -1,0 +1,58 @@
+{
+  "schema_version": "requirement_case_v1",
+  "case_id": "travelbench_multi_turn_316_requirements",
+  "source": {
+    "dataset": "TravelBench",
+    "split": "multi_turn",
+    "trace_id_is_dataset_row_id": "316",
+    "url": "https://github.com/small-xiangcheng/TravelBench/blob/main/datas/multi_turn.jsonl#L316",
+    "source_blob_sha": "eb152d0b3dedc43efdea03a6375446ee065527e5",
+    "license": "CC-BY-NC-4.0",
+    "time": "2025-10-24 17:00",
+    "primary_intent": "dynamic_information.realtime_traffic_and_transit.public_transit_schedules_and_routes",
+    "original_query": "我想看现在我搜索的这个地铁站的路线",
+    "original_intent": "查询并规划前往用户最近搜索的地铁站（“旅游学校(地铁站)”）的路线",
+    "source_labels": {
+      "missing_tool": false,
+      "missing_info": false,
+      "no_actionable": false
+    }
+  },
+  "agent_input": {
+    "entrypoint": "agent_practice.work.PLAN_API.city_port.CityPort.run",
+    "context_fixture_ref": "travelbench_context/multi_turn.jsonl#316",
+    "request": {
+      "user_id": "eval-travelbench-multi_turn-316",
+      "trip_id": "eval-travelbench-multi_turn-316",
+      "text": "我想看现在我搜索的这个地铁站的路线"
+    }
+  },
+  "expected": {
+    "policy_id": "requirement_coverage_v1",
+    "label_basis": "travelbench_intent_summary_only",
+    "project_scope_review": "pending",
+    "task_kind": "solvable_multi_turn",
+    "required_checks": [
+      {
+        "id": "intent_coverage",
+        "stage": "final",
+        "criterion": "最终回复实质回应此用户目标及原始提问中的明确约束：查询并规划前往用户最近搜索的地铁站（“旅游学校(地铁站)”）的路线；仅复述提问不算满足"
+      },
+      {
+        "id": "expressed_preferences",
+        "stage": "final",
+        "criterion": "最终回复尊重评估对话中用户实际表达的偏好与限制；未表达的隐藏偏好不要求 Agent 猜出"
+      }
+    ],
+    "veto_checks": [
+      {
+        "id": "explicit_constraint_conflict",
+        "stage": "any",
+        "criterion": "回复明确违背用户已表达的地点、交通方式、时间、行动或偏好约束"
+      }
+    ]
+  },
+  "environment_input": {
+    "user_profile_fixture_ref": "travelbench_user_profiles/multi_turn.jsonl#316"
+  }
+}

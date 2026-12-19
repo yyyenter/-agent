@@ -129,7 +129,8 @@ def main():
                         help="已核对的裁判域名，默认使用智谱官方接口")
     parser.add_argument("--judge-budget", type=int, default=4)
     parser.add_argument("--judge-timeout", type=float, default=0, help="裁判单次请求超时秒数；默认0表示等待完成")
-    parser.add_argument("--unrestricted", action="store_true", help="仅本次关闭执行次数及评分输入预算，裁判仍保留次数上限；可选总截止，不提供则持续运行并由外部监督")
+    parser.add_argument("--no-time-limit", "--unrestricted", dest="unrestricted", action="store_true",
+                        help="关闭默认时间限制，保留轮次、停滞和调用保护及裁判输入预算")
     parser.add_argument("--deadline-unix", type=float)
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
@@ -162,13 +163,9 @@ def main():
         if value:
             os.environ[name] = str(value)
     if args.unrestricted:
-        for name in ("PRACTICE_REQUEST_MAX_MODEL_CALLS", "PRACTICE_REQUEST_MAX_HTTP_ATTEMPTS",
-                     "PRACTICE_REQUEST_MAX_TOOL_CALLS", "PRACTICE_REQUEST_NO_PROGRESS_LIMIT",
-                     "PRACTICE_EXECUTE_MAX_ROUNDS", "PRACTICE_GRAPH_RECURSION_LIMIT",
-                     "PRACTICE_EXECUTE_TIMEOUT", "PRACTICE_LLM_TIMEOUT", "PRACTICE_MCP_READ_TIMEOUT",
+        for name in ("PRACTICE_EXECUTE_TIMEOUT", "PRACTICE_LLM_TIMEOUT", "PRACTICE_MCP_READ_TIMEOUT",
                      "PRACTICE_ROUTE_TOOL_TIMEOUT"):
             os.environ[name] = "0"
-        os.environ["PRACTICE_REQUEST_MAX_REPLANS"] = "-1"
         os.environ["PRACTICE_REQUEST_TIMEOUT"] = str(max(0.001, args.deadline_unix - time())) if args.deadline_unix is not None else "0"
     from agent_practice.evaluation_layer.eval.model_config import evaluation_model_settings
     judge_settings = evaluation_model_settings(settings, os.environ)
@@ -191,7 +188,7 @@ def main():
     from openai import OpenAI
     from agent_practice.evaluation_layer.eval.adapters.tracing import json_value
     from agent_practice.evaluation_layer.eval.adapters.artifacts import save_json
-    from agent_practice.evaluation_layer.eval.adapters.travelbench import evaluate_case, evaluate_trace, load_requirement_case
+    from agent_practice.evaluation_layer.eval.adapters.travelbench import evaluate_case, evaluate_trace, load_requirement_case, evaluation_mode
     from agent_practice.evaluation_layer.eval.adapters.user_simulator import LLMUserSimulator, load_simulator_profile
     from agent_practice.evaluation_layer.eval.graders.llm_judge import TravelBenchJudge
 
@@ -254,15 +251,15 @@ def main():
         """执行同一个真实裁判客户端，仅补充请求、响应和耗时的本次运行凭据。"""
 
         def __init__(self, *parameters, **options):
-            """本次实验关闭输入预算；裁判请求次数仍使用显式上限。"""
+            """时间限制独立于输入预算和补查预算。"""
             super().__init__(*parameters, **options)
             if args.review_trace:
                 self.policy["judge_limits"]["max_requests"] = args.judge_budget
                 if args.full_node_review:
                     self.max_tokens = 4096
-            if args.unrestricted:
-                for key in ("max_input_bytes", "max_total_input_bytes"):
-                    self.policy["judge_limits"][key] = 0
+            limits = self.policy["judge_limits"]
+            limits["max_requests"] = args.judge_budget
+            limits["max_total_input_bytes"] = args.judge_budget * limits["max_input_bytes"]
 
         def complete(self, system, prompt):
             """先保存本次裁判输入，再真实调用并保存成功响应或错误类型。"""
@@ -277,14 +274,15 @@ def main():
                     return previous["response"]
             if self.provider_blocked:
                 raise RuntimeError("judge_provider_blocked_after_rate_limit")
-            if len(calls) >= args.judge_budget:
+            limit = self.policy["judge_limits"]["max_readbacks"] if self.is_readback else args.judge_budget
+            if sum(bool(c.get("is_readback")) == self.is_readback for c in calls) >= limit:
                 raise RuntimeError("本次运行的裁判请求预算已用尽")
             if args.deadline_unix is not None:
                 remaining = args.deadline_unix - time()
                 if remaining <= 0:
                     raise TimeoutError("evaluation_total_deadline")
                 self.client.timeout = remaining
-            item = {"index": len(calls) + 1, "model": self.model, "status": "running",
+            item = {"index": len(calls) + 1, "is_readback": self.is_readback, "model": self.model, "status": "running",
                     "system": system + self.policy["prompts"]["DATA_BOUNDARY"], "prompt": prompt}
             calls.append(item)
             save("judge-calls.json", calls)
@@ -322,7 +320,7 @@ def main():
                 case = load_requirement_case(case_path)["case"]
                 if case["case_id"] != trace["case_id"]:
                     raise ValueError("case与保存轨迹的case_id不匹配")
-                result = evaluate_trace(trace, case["expected"], judge, attribute_errors=True,
+                result = evaluate_trace(trace, case["expected"], judge, mode=evaluation_mode(case, trace), attribute_errors=True,
                                         saved_prefix=original["quality"] if args.reuse_prefix_response else None,
                                          output_dir=folder, secrets=secrets, full_node_review=args.full_node_review)
                 manifest["reused_judge_responses"] = reused_responses
@@ -354,11 +352,11 @@ def main():
                 timeout=judge_timeout, max_retries=0) as client:
         judge = RecordingJudge(client, judge_settings["model"], enable_meta_judge=False)
         simulator = LLMUserSimulator(client, judge_settings["model"], load_simulator_profile(case), policy=judge.policy,
-                                     max_turns=0 if args.unrestricted else 8, max_chars=80, deadline_unix=args.deadline_unix,
+                                     max_turns=8, max_chars=80, deadline_unix=args.deadline_unix,
                                      on_record=lambda records: save("user-simulator-calls.json", records))
         with budget.attach(api):
             report = evaluate_case(case, judge, attribute_errors=True, output_dir=folder, secrets=secrets,
-                                   call_accounting=budget.snapshot, max_turns=0 if args.unrestricted else 10,
+                                   call_accounting=budget.snapshot, max_turns=10,
                                    checkpoint=checkpoint, user_reply=simulator)
     report["agent_call_accounting"] = budget.snapshot()
     save(report["trace"]["run_id"] + ".json", report)

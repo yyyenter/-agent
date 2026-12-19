@@ -458,6 +458,8 @@ class CityState(Contract):
     next_action: Literal["execute", "plan", "ask_user", "compose"] | None = None
     # ASK_USER 已确认的信息；图适配层按节点所需选择性传递。
     confirmed_preferences: dict[str, JsonValue] = Field(default_factory=dict)
+    # 随图检查点保存，恢复时每个已回答问题只计一次。
+    answered_questions: list[UserQuestion] = Field(default_factory=list)
     # 当前待回答的问题；无待答时为 None，尚无恢复位置字段。
     pending_question: UserQuestion | None = None
     # 本次执行的生命周期状态；与待答问题及最终结果的一致性尚需执行代码保证。

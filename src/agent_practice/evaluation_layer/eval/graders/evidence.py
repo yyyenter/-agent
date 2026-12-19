@@ -6,6 +6,7 @@
 
 from copy import deepcopy
 import hashlib
+import re
 import json
 
 LOSS_MARKERS = {"[truncated]", "[unsupported]"}
@@ -98,6 +99,7 @@ class EvidenceRegistry:
     def __init__(self, trace):
         """索引全部原始步骤和字段入口，正文保持引用，避免复制长历史。"""
         self.spans = {s["span_id"]: s for s in trace.get("spans", [])}
+        self.claims = " ".join(str(m.get("content", "")) for m in trace.get("messages", []) if m.get("role") == "assistant")
         self.index = {}
         self.requests = []
         self.presented = set()
@@ -117,7 +119,7 @@ class EvidenceRegistry:
                                 **({"quote": quote} if quote is not None else {"value": value})}
         return identity
 
-    def entries(self, identity, *, offset=0, limit=8, text_offset=0):
+    def entries(self, identity, *, offset=0, limit=8, text_offset=0, query="", field_path=None):
         """按字段组分页回读；长字符串返回原文片段，整个对象不重复发给裁判。"""
         from .trajectory import resolve_path
         ref = self.index[identity]
@@ -137,15 +139,28 @@ class EvidenceRegistry:
                 yield path, value
 
         from itertools import islice
-        rows = list(islice(leaves(original, ref["path"]), offset, offset + limit + 1))
+        candidates = leaves(original, ref["path"])
+        if query or field_path:
+            def matches():
+                for path, value in leaves(original, ref["path"]):
+                    if field_path and path != ref["path"] + field_path:
+                        continue
+                    if not query or normalized(query) in normalized(value):
+                        yield path, value
+            candidates = matches()
+        rows = list(islice(candidates, offset, offset + limit + 1))
         entries = []
         self.presented.add(identity)
         for path, value in rows[:limit]:
-            quote = value[text_offset:text_offset + 220] if isinstance(value, str) and len(value) > 220 else None
+            if query and isinstance(value, str) and not text_offset:
+                start = max(0, value.casefold().find(query.casefold()) - 30)
+            else:
+                start = text_offset
+            quote = value[start:start + 220] if isinstance(value, str) and len(value) > 220 else None
             eid = self.register(ref["span_id"], path, quote=quote)
             entries.append({"evidence_id": eid, "span_id": ref["span_id"], "path": path,
                             **({"quote": quote, "excerpt_only": True,
-                                "next_text_offset": text_offset + 220 if text_offset + 220 < len(value) else None}
+                                "next_text_offset": start + 220 if start + 220 < len(value) else None}
                                if quote is not None else {"value": value})})
             self.presented.add(eid)
         return {"source_id": identity, "entries": entries,
@@ -202,9 +217,34 @@ class EvidenceRegistry:
                 if text_offset and (not isinstance(original, str) or text_offset >= len(original)):
                     result.append({"evidence_id": identity, "error": "invalid_text_offset"})
                 else:
-                    result.append(self.entries(identity, offset=offset, limit=8, text_offset=text_offset))
+                    opts = request if isinstance(request, dict) else {}
+                    query = opts.get("query", "")
+                    field = opts.get("path", [])
+                    if not isinstance(query, str) or len(query) > 160 or not isinstance(field, list):
+                        result.append({"evidence_id": identity, "error": "invalid_search"})
+                        continue
+                    result.append(self.entries(identity, offset=offset, limit=8, text_offset=text_offset,
+                                               query=query, field_path=field))
         self.requests.extend(requests)
         return result
+
+    def targeted_requests(self, diagnosis, sources):
+        """裁判只写疑点却未发请求时，在已授权来源内查找疑点中的具体值。"""
+        text = normalized(diagnosis)
+        requests, seen = [], set()
+        for source in sources:
+            eid = source["source_id"]
+            if eid not in self.presented:
+                continue
+            for path, value in claim_facts(self.index[eid]["value"], [], text):
+                key = normalized(value)
+                if key in seen or key.isdigit() or len(key) < 3:
+                    continue
+                seen.add(key)
+                requests.append({"evidence_id": eid, "path": path})
+                if len(requests) == 4:
+                    return requests
+        return requests
 
     def restore(self, value):
         """将所选ID还原为原值与真实路径；坏ID局部标记，交给逐项检查器处理。"""
@@ -243,9 +283,65 @@ def diagnosis_span_ids(trace, findings=(), quality=None, limit=2):
     return selected
 
 
+def normalized(value):
+    return re.sub(r"[\s,，]", "", str(value).casefold())
+
+
+def claim_facts(data, path, claims):
+    """在本地扫描深层原值，选中回复实际引用的名称、编号、数值。匹配只用于检索。"""
+    if isinstance(data, dict):
+        for key, value in data.items():
+            if key != "photo":
+                yield from claim_facts(value, [*path, key], claims)
+    elif isinstance(data, list):
+        for index, value in enumerate(data):
+            yield from claim_facts(value, [*path, index], claims)
+    elif isinstance(data, (str, int, float)) and not isinstance(data, bool):
+        text = normalized(data)
+        if not 2 <= len(text) <= 240 or data in LOSS_MARKERS:
+            return
+        # 班次、线路常带括号中的起终点；保留原值和完整方案下标。
+        label = re.split(r"[（(]", text, 1)[0]
+        if text.isdigit():
+            if re.search(r"(?<![\d.])" + text + r"(?![\d.])", claims):
+                yield path, data
+        elif len(label) >= 2 and (text in claims or (not label.isdigit() and label in claims)):
+            yield path, data
+
+
+def node_statements(value):
+    """工具回包不算节点作出的声明，防止所有原始字段都被当成命中。"""
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if key not in {"tool_results", "context_ref", "history", "execution_stats"}:
+                yield from node_statements(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from node_statements(child)
+    elif isinstance(value, str):
+        yield value
+
+
+def route_labels(value, path):
+    """在没有终态回答的节点内，按方案保留线路标识，略过逐步指令与经停站列表。"""
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if key in {"road", "trip"} or (key == "name" and "buslines" in path):
+                if isinstance(child, str) and child and child not in LOSS_MARKERS:
+                    yield [*path, key], child
+            elif key in {"paths", "steps", "transits", "segments", "railway", "bus", "buslines"}:
+                yield from route_labels(child, [*path, key])
+    elif isinstance(value, list):
+        for i, child in enumerate(value):
+            yield from route_labels(child, [*path, i])
+
+
 def tool_evidence(registry, *, node_id=None, max_sources=24, max_fields=24):
     """展开实际工具标量及请求参数，所有值以原Span路径注册；节点审查仅用当时输入。"""
     rows, seen = [], set()
+    # 节点评审只从该节点当时的输出定位声明，不能引用未来回复。
+    claims = normalized(registry.claims if node_id is None else
+                        " ".join(node_statements(registry.spans[node_id].get("output"))))
     priority = ("name", "id", "address", "location", "origin", "destination", "distance", "duration",
                 "rating", "open_time", "opentime2", "pois", "paths", "transits")
 
@@ -264,17 +360,32 @@ def tool_evidence(registry, *, node_id=None, max_sources=24, max_fields=24):
             yield path, value
 
     def add(span_id, path, data, name, arguments, identity):
-        if identity in seen or len(rows) >= max_sources or not isinstance(data, (dict, list)):
+        if identity in seen or not isinstance(data, (dict, list)):
             return
         seen.add(identity)
         root = registry.register(span_id, path)
         registry.presented.add(root)
         facts = []
-        from itertools import islice
-        for field, value in islice(scalars(data, path), max_fields):
-            eid = registry.register(span_id, field)
+        matches = {}
+        for field, value in claim_facts(data, path, claims):
+            matches.setdefault(str(value), (field, value))
+        selected = {tuple(field): value for field, value in matches.values()}
+        for field, value in scalars(data, path):
+            if value != "":
+                selected.setdefault(tuple(field), value)
+            if len(selected) >= max_fields:
+                break
+        if node_id and registry.spans[node_id].get("name") == "executor_node":
+            labels = {}
+            for field, value in route_labels(data, path):
+                labels.setdefault(value, tuple(field))
+            for value, field in sorted(labels.items(), key=lambda pair: not any(c.isdigit() for c in pair[0])):
+                selected.setdefault(field, value)
+        for field, value in list(selected.items())[:max_fields]:
+            eid = registry.register(span_id, list(field))
             registry.presented.add(eid)
-            facts.append({"evidence_id": eid, "path": field, "value": value})
+            facts.append({"evidence_id": eid, "path": list(field), "value": value,
+                          "claim_match": str(value) in matches})
         rows.append({"span_id": span_id, "tool": name, "arguments": arguments,
                      "source_id": root, "facts": facts, "view_is_partial": True})
 
@@ -308,7 +419,9 @@ def tool_evidence(registry, *, node_id=None, max_sources=24, max_fields=24):
                 out = s.get("output")
                 if isinstance(out, dict) and out.get("error_code") is None:
                     add(s["span_id"], ["output", "data"], out.get("data"), s["name"], s.get("input"), s["span_id"])
-    return rows
+    if len(rows) > max_sources:
+        rows.sort(key=lambda row: -sum(f["claim_match"] for f in row["facts"]))
+    return rows[:max_sources]
 
 
 def has_loss(value):
@@ -390,19 +503,27 @@ def apply_hallucination_veto(report, policy):
     """仅对有可核对引用的幻觉判定触发合格性否决，保留原始分数供诊断。"""
     from .trajectory import validate_reference
     spans = {s["span_id"]: s for s in report["trace"].get("spans", [])}
-    categories = set(policy.get("hallucination_veto_categories", []))
-    findings = list(report.get("quality", {}).get("hallucinations", []))
-    for finding in report.get("node_review", {}).get("findings", []):
-        if finding.get("hallucination") is True and finding.get("evidence"):
-            findings.append(finding)
-    analysis = report.get("attribution", {}).get("analysis", {})
-    if analysis.get("category") in categories and report.get("attribution", {}).get("status") == "attributed":
-        findings.append({"span_id": analysis.get("first_error_span_id"), "method": "llm",
-                         "reason": analysis.get("reason"), "evidence_quote": analysis.get("evidence")})
-    for finding in findings:
-        for ref in finding.get("evidence", []):
+    # 归因只是一条假设，不能凭类别或输出自身再次否决。
+    candidates = [*report.get("quality", {}).get("hallucinations", []),
+                  *(f for f in report.get("node_review", {}).get("findings", []) if f.get("hallucination") is True)]
+    findings, unresolved = [], []
+    for finding in candidates:
+        refs = finding.get("evidence", [])
+        for ref in refs:
             validate_reference(ref, spans)
+        if not refs or not any(ref["span_id"] == finding.get("span_id") and ref["path"][0] == "output" for ref in refs):
+            unresolved.append(finding)
+            continue
+        if finding.get("evidence_ids") is not None or finding.get("method") == "llm":
+            # 自动裁判需提供独立反证，未展开、仅自引或未确认一律保留为待复核。
+            if not any((spans[ref["span_id"]].get("kind") == "tool" and ref["path"][0] == "output"
+                        and spans[ref["span_id"]].get("status") == "ok")
+                       or ref["path"][0] == "input" and "tool_results" in ref["path"] for ref in refs):
+                unresolved.append(finding)
+                continue
+        findings.append(finding)
     report["qualification"] = {
+        "unresolved_hallucinations": unresolved,
         "verdict": "fail" if findings else "not_determined", "hallucination_veto": bool(findings),
         "findings": findings, "verification": "evidence_checked_judge_hypothesis" if findings else "no_supported_veto",
         "reason": "存在有引用的幻觉判定，一票否决；原始分数不覆盖" if findings else "没有检出的幻觉不等于 Agent 已合格",

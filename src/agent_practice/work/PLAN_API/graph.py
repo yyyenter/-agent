@@ -130,6 +130,14 @@ async def replan_graph_node(state: CityState) -> dict:
 
 async def compose_graph_node(state: CityState) -> dict:
     """仅依据已核验资料收尾；请求限制不能将未完成任务伪装成 completed。"""
+    if state.stop_reason in {"clarification_repeat_limit", "clarification_turn_limit"} and not state.history:
+        reason = state.stop_reason
+        report = completion_report(state.original_plan, state.remaining_plan, [], stop_reason=reason)
+        report["clarification_count"] = len(state.answered_questions)
+        return {"status": "failed", "stop_reason": reason, "completion_report": report,
+                "pending_question": None,
+                "final_output": "现有信息还不足以完成查询，已停止追问。此前需要确认的信息是："
+                                + state.answered_questions[-1].text.rstrip("？?。") + "。"}
     with closing_model_calls():
         output = await acompose_node(ComposeInput(
             system_prompt=load_prompt("compose.md"),
@@ -138,23 +146,40 @@ async def compose_graph_node(state: CityState) -> dict:
             confirmed_preferences=state.confirmed_preferences,
         ))
     context = current_execution()
+    reason = state.stop_reason or (context.stop_reason if context else None)
     report = completion_report(state.original_plan, state.remaining_plan, state.history,
-                               stop_reason=context.stop_reason if context else state.stop_reason)
+                               stop_reason=reason)
+    if reason in {"clarification_repeat_limit", "clarification_turn_limit"}:
+        report["clarification_count"] = len(state.answered_questions)
+        if output.status == "completed":
+            output = output.model_copy(update={"status": "partial"})
     report["model_unverified_items"] = output.unverified_items
     text = output.text
     if state.remaining_plan:
         text += "\n\n本次未完成事项：\n" + missing_text(report)
     return {"status": output.status, "final_output": text, "completion_report": report,
             "execution_stats": context.snapshot() if context else {},
-            "stop_reason": context.stop_reason if context else state.stop_reason}
+            "stop_reason": reason}
 
 
 def ask_user_graph_node(state: CityState) -> dict:
     """沿用待答问题恢复机制，只把本次真实回答写入对应偏好。"""
     if state.pending_question is None:
         raise ValueError("ASK_USER 需要待回答的问题")
+    # PLAN 和 REPLAN 共用此入口。先检查再 interrupt，避免恢复时重复计数。
+    pending = state.pending_question
+    repeated = sum(
+        q.field.strip().casefold() == pending.field.strip().casefold()
+        or q.text.strip() == pending.text.strip()
+        for q in state.answered_questions
+    )
+    if repeated >= 2 or len(state.answered_questions) >= 5:
+        return {"pending_question": None, "status": "running", "plan_decision": "compose",
+                "next_action": "compose", "stop_reason": "clarification_repeat_limit"
+                if repeated >= 2 else "clarification_turn_limit"}
     output = ask_user_node(AskUserInput(question=state.pending_question))
     return {
+        "answered_questions": [q.model_dump(mode="json") for q in [*state.answered_questions, pending]],
         "confirmed_preferences": {
             **state.confirmed_preferences, output.question.field: output.answer.text,
         },
@@ -198,7 +223,8 @@ builder.add_conditional_edges("replan_node", replan_edge, {
     "plan": "plan_node",
     "compose": "compose_node",
 })
-builder.add_edge("ask_user_node", "plan_node")
+builder.add_conditional_edges("ask_user_node", lambda state: "compose_node" if state.stop_reason else "plan_node",
+                              ["compose_node", "plan_node"])
 builder.add_edge("compose_node", END)
 
 graph = builder.compile(checkpointer=InMemorySaver())

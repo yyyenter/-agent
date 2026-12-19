@@ -17,7 +17,7 @@ def load_simulator_profile(path, fixtures_root=None):
     case = prepared["case"]
     profile = {"initial_request": case["agent_input"]["request"]["text"], "known_context": prepared["context"],
                "reference_time": case["source"].get("time", "")}
-    reference = case["agent_input"].get("user_profile_fixture_ref")
+    reference = case.get("environment_input", {}).get("user_profile_fixture_ref") or case["agent_input"].get("user_profile_fixture_ref")
     if reference:
         relative, row_id = reference.rsplit("#", 1)
         file = (root / relative).resolve()

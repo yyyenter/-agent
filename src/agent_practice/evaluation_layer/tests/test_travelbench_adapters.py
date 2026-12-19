@@ -641,3 +641,41 @@ def test_agent_exception_preserves_native_error_and_releases_session(case_files)
     assert trace["status"] == "unscorable" and trace["execution_error"] == "ValueError"
     assert any(span["status"] == "error" and span["error"] for span in trace["spans"])
     assert completed_trace()["observations_complete"]
+
+
+def test_environment_profile_is_private(case_files):
+    from agent_practice.evaluation_layer.eval.adapters.user_simulator import load_simulator_profile
+
+    path, fixtures, case = case_files
+    case["environment_input"] = {"user_profile_fixture_ref": "profiles.jsonl#1"}
+    path.write_text(json.dumps(case), encoding="utf-8")
+    (fixtures / "profiles.jsonl").write_text(json.dumps(
+        {"source_trace_id": "1", "user_profile": "模拟器专用信息"}), encoding="utf-8")
+    profile = load_simulator_profile(path, fixtures)
+    assert profile["private_profile"] == "模拟器专用信息"
+    assert "expected" not in profile
+    requests = []
+    run_case(path, fixtures_root=fixtures, port_factory=partial(
+        ScriptedPort, requests=requests, replies=[CityResult("completed", "已处理")]))
+    assert "模拟器专用信息" not in requests[0].text
+
+
+def test_316_synthetic_context_separate_from_original():
+    from agent_practice.evaluation_layer.eval.adapters.user_simulator import load_simulator_profile
+
+    root = Path(__file__).resolve().parents[1] / "evals/datasets/requirements"
+    original, variant = root / "multi_turn/316.json", root / "synthetic_search/316.json"
+    if not original.exists():
+        pytest.skip("未安装 TravelBench 数据")
+    base, extra = load_requirement_case(original), load_requirement_case(variant)
+    assert base["case"]["expected"] == extra["case"]["expected"]
+    assert "旅游学校" not in base["context"]
+    profile = load_simulator_profile(variant)
+    assert profile["private_profile"] and profile["known_context"] == extra["context"]
+    requests = []
+    trace = run_case(variant, user_reply=lambda *_: "不知道", port_factory=partial(
+        ScriptedPort, requests=requests, replies=[CityResult("completed", "已处理")]))
+    assert trace["case_id"] == "synthetic_search_316_requirements"
+    assert base["context"] in requests[0].text and "旅游学校(地铁站)" in requests[0].text
+    assert "常驻城市" not in requests[0].text
+    assert extra["case"]["source"]["original_intent"] not in requests[0].text

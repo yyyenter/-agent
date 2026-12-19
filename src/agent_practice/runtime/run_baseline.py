@@ -106,8 +106,16 @@ def aggregate(folder, rows):
         'completed': len(rows), 'elapsed_seconds': time() - read(folder / 'state.json')['started_unix']})
     lines = ['# 开发评估基线', '', '逐条证据见各运行目录；无法评分不补零。local_accuracy 是快照上下文与 LLM 判据适配成绩。', '',
              '| 分组 | 已尝试 | 需求判定 | 合格判定 | 质量均分与有效数量 |', '|---|---:|---|---|---|']
+    policies = Counter(r.get("judge_policy") or "旧记录，详见各自报告" for r in rows)
+    if len(policies) > 1:
+        lines[2:2] = ["**本批含不同评分版本。** 分组均分仅供排查，不能视为同一口径的基线。下方另按评分版本统计。", ""]
     for k,v in groups.items():
         lines.append(f"| {k} | {v['attempted_runs']} | {v['requirements']} | {v['qualification']} | {v['mean_quality_scores']} |")
+    lines += ["", "## 按裁判政策区分", ""]
+    for version, count in policies.items():
+        cohort = [r for r in rows if (r.get("judge_policy") or "旧记录，详见各自报告") == version]
+        verdicts = dict(Counter(r.get("qualification", "missing") for r in cohort))
+        lines.append(f"- {version} 共 {count} 次，合格判定 {verdicts}")
     (folder / 'BASELINE.md').write_text('\n'.join(lines), encoding='utf-8')
 
 
@@ -116,6 +124,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--selection', type=Path, help='复用既有冻结抽样清单，保留失败批次')
     parser.add_argument('--resume', type=Path, help='从已保存结果续跑；中断的单项保存在新目录')
+    parser.add_argument('--workers', type=int, default=1, choices=range(1, 5),
+                        help='独立样本并发数，默认保持串行。进程间不共享请求限流。')
     args = parser.parse_args()
     folder = args.resume.resolve() if args.resume else OUT / ('baseline-20261208-' + uuid4().hex[:8])
     if args.resume:
@@ -139,25 +149,64 @@ def main():
     agent_host = urlsplit(config['GLM_API_BASE']).hostname
     judge_host = urlsplit(config.get('EVAL_API_BASE', 'https://open.bigmodel.cn/api/paas/v4/')).hostname
     rows = read(folder / 'baseline.json')['runs'] if args.resume and (folder / 'baseline.json').exists() else []
-    for i, item in enumerate(selected[len(rows):], start=len(rows)):
-        target = folder / f'{i:03}-{item["group"]}'
+    if len(rows) > len(selected) or any(row["case"] != item["case"] for row, item in zip(rows, selected)):
+        raise ValueError("已完成记录与冻结清单不一致，禁止按数量跳过")
+    from concurrent.futures import ThreadPoolExecutor
+
+    def run_one(pair):
+        i, item = pair
+        name = f'{i:03}-{item["group"]}'
+        case = read(Path(item["case"]))
+        target = folder / name
+        previous = sorted(folder.glob(name + "-retry-*"), key=lambda x:x.stat().st_mtime, reverse=True) + [target]
+        source = None
+        for old in previous:
+            if not old.is_dir():
+                continue
+            for key in ("summary.json", "review.json"):
+                artifact = old / key
+                if artifact.is_file():
+                    data = read(artifact)
+                    if data.get("case_id", data.get("trace", {}).get("case_id")) == case["case_id"]:
+                        return result_row(item, old, 0, data)
+            # 上次中断在评分阶段，直接复用完整的 Agent 产物。
+            if source is None and (old / 'raw/agent-trace.json').exists():
+                trace = read(old / 'raw/agent-trace.json')
+                report = old / (trace["run_id"] + ".json")
+                if (trace["case_id"] == case["case_id"] and trace.get("observations_complete")
+                        and trace.get("status") in {"partial", "failed", "completed"}
+                        and report.is_file() and report.resolve().parent == old.resolve()):
+                    source = report
         if target.exists():
-            target = folder / f'{i:03}-{item["group"]}-retry-{uuid4().hex[:8]}'
+            target = folder / f'{name}-retry-{uuid4().hex[:8]}'
         target.mkdir()
         command = [sys.executable, str(ROOT / 'src/agent_practice/runtime/run_live_evaluation.py'),
-            '--case', item['case'], '--output-dir', str(target), '--unrestricted',
+            '--case', item['case'], '--output-dir', str(target), '--no-time-limit',
             '--expected-model-host', agent_host, '--expected-judge-host', judge_host]
+        if source:
+            command.extend(["--review-trace", str(source)])
         with (target / 'process.log').open('w', encoding='utf-8') as log:
             result = subprocess.run(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
-        row = {**item, 'output': str(target), 'exit_code': result.returncode, 'state': 'finished' if result.returncode == 0 else 'execution_error'}
-        summary = target / 'summary.json'
-        if summary.exists():
-            data = read(summary)
-            row.update(agent_status=data['agent_status'], requirements=data['requirements']['status'],
-                qualification=data['qualification']['verdict'], scores=data.get('quality', {}).get('scores', {}))
-        rows.append(row)
-        aggregate(folder, rows)
-        save(folder / 'progress.json', {'done': len(rows), 'total': len(selected)})
+        summary = target / ('review.json' if source else 'summary.json')
+        return result_row(item, target, result.returncode, read(summary) if summary.exists() else None)
+
+    def result_row(item, target, code, data):
+        row = {**item, 'output': str(target), 'exit_code': code,
+               'state': 'finished' if code == 0 and data else 'execution_error'}
+        if data:
+            row.update(agent_status=data.get("agent_status", data.get("trace", {}).get("status")),
+                       requirements=data["requirements"]["status"], qualification=data["qualification"]["verdict"],
+                       scores=data.get("quality", {}).get("scores", {}), replay="replay" in data,
+                       judge_policy=data["requirements"].get("judge_policy_sha256"))
+        return row
+
+    save(folder / 'state.json', {**read(folder / 'state.json'), 'status': 'running', 'workers': args.workers})
+    with ThreadPoolExecutor(max_workers=args.workers) as workers:
+        for row in workers.map(run_one, enumerate(selected[len(rows):], start=len(rows))):
+            rows.append(row)
+            aggregate(folder, rows)
+            save(folder / 'progress.json', {'done': len(rows), 'total': len(selected)})
+            print(f"{len(rows)}/{len(selected)} {row['state']} {row.get('qualification')}", flush=True)
     state = read(folder / 'state.json')
     save(folder / 'state.json', {**state, 'status': 'finished', 'total': len(selected)})
     print('Finished: ' + str(folder / 'BASELINE.md'), flush=True)
